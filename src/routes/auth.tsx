@@ -3,7 +3,6 @@ import { useState, type FormEvent } from "react";
 import { z } from "zod";
 import { toast } from "sonner";
 import { supabase } from "@/integrations/supabase/client";
-import { lovable } from "@/integrations/lovable";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
@@ -18,9 +17,9 @@ export const Route = createFileRoute("/auth")({
   head: () => ({
     meta: [
       { title: "Sign in — Vyapaar Cloud" },
-      { name: "description", content: "Sign in or start your free trial on Vyapaar Cloud." },
+      { name: "description", content: "Sign in to your Vyapaar Cloud account or start a 14-day business trial." },
       { property: "og:title", content: "Sign in — Vyapaar Cloud" },
-      { property: "og:description", content: "Sign in or start your free trial on Vyapaar Cloud." },
+      { property: "og:description", content: "Sign in to your Vyapaar Cloud account or start a 14-day business trial." },
     ],
   }),
   component: AuthPage,
@@ -68,34 +67,65 @@ function AuthPage() {
     }
   };
 
-  const google = async () => {
-    const r = await lovable.auth.signInWithOAuth("google", { redirect_uri: window.location.origin });
-    if (r.error) {
-      toast.error(r.error.message);
-      return;
-    }
-    if (r.redirected) return;
-    navigate({ to: "/admin" });
-  };
+  const title = mode === "signup" ? "Create your account" : mode === "forgot" ? "Reset your password" : "Sign in to your workspace";
 
-  const title = mode === "signup" ? "Start your 14-day trial" : mode === "forgot" ? "Reset password" : "Welcome back";
+  const stats = [
+    { value: "2,400+", label: "Businesses onboarded" },
+    { value: "99.95%", label: "Platform uptime" },
+    { value: "ISO 27001", label: "Aligned data practices" },
+  ];
 
   return (
-    <div className="grid min-h-screen lg:grid-cols-2">
-      <div className="gradient-ink hidden flex-col justify-between p-12 text-ink-foreground lg:flex">
-        <Link to="/" className="font-display text-xl font-bold">Vyapaar Cloud</Link>
-        <div>
-          <p className="font-display text-4xl font-semibold leading-tight">
-            Your store, your brand, your data — isolated and secure.
-          </p>
-          <p className="mt-4 text-ink-muted">Plans from ₹999/month. Upgrade when you grow.</p>
+    <div className="flex min-h-screen flex-col lg:flex-row">
+      {/* Corporate left panel */}
+      <aside className="bg-ink text-ink-foreground flex w-full shrink-0 flex-col justify-between px-8 py-8 lg:w-[42%] lg:px-14 lg:py-12">
+        <div className="flex items-center justify-between">
+          <Link to="/" className="font-display text-lg font-bold tracking-tight">
+            Vyapaar Cloud
+          </Link>
+          <span className="hidden rounded-full border border-white/20 px-3 py-1 text-xs text-ink-muted sm:block">
+            Enterprise commerce platform
+          </span>
         </div>
-        <span className="text-sm text-ink-muted">Trusted by growing Indian businesses</span>
-      </div>
-      <div className="flex items-center justify-center p-6">
-        <div className="w-full max-w-sm">
-          <h1 className="text-3xl font-bold">{title}</h1>
-          <form onSubmit={submit} className="mt-8 space-y-4">
+
+        <div className="my-10 lg:my-0">
+          <p className="font-display text-3xl font-semibold leading-tight lg:text-4xl">
+            The commerce operating system for serious retailers.
+          </p>
+          <p className="mt-4 max-w-md text-sm leading-relaxed text-ink-muted">
+            Multi-branch inventory, vendor management and subscription billing in one governed platform. Your
+            data stays isolated, encrypted and always yours.
+          </p>
+
+          <dl className="mt-10 grid max-w-md grid-cols-3 gap-6 border-t border-white/10 pt-8">
+            {stats.map((s) => (
+              <div key={s.label}>
+                <dt className="font-display text-xl font-semibold lg:text-2xl">{s.value}</dt>
+                <dd className="mt-1 text-[11px] leading-snug text-ink-muted">{s.label}</dd>
+              </div>
+            ))}
+          </dl>
+        </div>
+
+        <p className="text-xs text-ink-muted">
+          © {new Date().getFullYear()} Unbroken Technologies · <span className="hidden sm:inline">Bengaluru, India · </span>
+          <Link to="/" className="underline-offset-4 hover:underline">Terms</Link>
+          {" · "}
+          <Link to="/" className="underline-offset-4 hover:underline">Privacy</Link>
+        </p>
+      </aside>
+
+      {/* Form column */}
+      <main className="flex flex-1 flex-col items-center justify-center bg-background px-6 py-12">
+        <div className="w-full max-w-md">
+          <div className="mb-8 border-l-2 border-primary pl-4">
+            <p className="text-xs font-medium uppercase tracking-widest text-muted-foreground">
+              {mode === "signup" ? "14-day free trial · No card required" : mode === "forgot" ? "Account recovery" : "Account access"}
+            </p>
+            <h1 className="mt-2 text-2xl font-semibold lg:text-3xl">{title}</h1>
+          </div>
+
+          <form onSubmit={submit} className="space-y-5">
             {mode === "signup" && (
               <div className="space-y-1.5">
                 <Label htmlFor="name">Full name</Label>
@@ -103,7 +133,7 @@ function AuthPage() {
               </div>
             )}
             <div className="space-y-1.5">
-              <Label htmlFor="email">Email</Label>
+              <Label htmlFor="email">Business email</Label>
               <Input id="email" type="email" required value={email} onChange={(e) => setEmail(e.target.value)} />
             </div>
             {mode !== "forgot" && (
@@ -111,33 +141,39 @@ function AuthPage() {
                 <div className="flex justify-between">
                   <Label htmlFor="password">Password</Label>
                   {mode === "signin" && (
-                    <Link to="/auth" search={{ mode: "forgot" }} className="text-xs text-primary">Forgot?</Link>
+                    <Link to="/auth" search={{ mode: "forgot" }} className="text-xs text-primary underline-offset-4 hover:underline">
+                      Forgot password?
+                    </Link>
                   )}
                 </div>
                 <Input id="password" type="password" minLength={8} required value={password} onChange={(e) => setPassword(e.target.value)} />
+                {mode === "signup" && (
+                  <p className="text-xs text-muted-foreground">Minimum 8 characters.</p>
+                )}
               </div>
             )}
-            <Button className="w-full" disabled={busy}>
+            <Button className="w-full" size="lg" disabled={busy}>
               {busy ? "Please wait…" : mode === "signup" ? "Create account" : mode === "forgot" ? "Send reset link" : "Sign in"}
             </Button>
           </form>
-          {mode !== "forgot" && (
-            <>
-              <div className="my-6 flex items-center gap-3 text-xs text-muted-foreground">
-                <span className="h-px flex-1 bg-border" />or<span className="h-px flex-1 bg-border" />
-              </div>
-              <Button variant="outline" className="w-full" onClick={google}>Continue with Google</Button>
-            </>
+
+          {mode === "signup" && (
+            <p className="mt-4 text-center text-xs leading-relaxed text-muted-foreground">
+              By creating an account you agree to our{" "}
+              <Link to="/" className="text-foreground underline-offset-4 hover:underline">Terms of Service</Link> and{" "}
+              <Link to="/" className="text-foreground underline-offset-4 hover:underline">Privacy Policy</Link>.
+            </p>
           )}
-          <p className="mt-6 text-center text-sm text-muted-foreground">
+
+          <div className="mt-8 border-t pt-6 text-center text-sm text-muted-foreground">
             {mode === "signup" ? (
-              <>Already have an account? <Link to="/auth" className="text-primary">Sign in</Link></>
+              <>Already have an account? <Link to="/auth" className="font-medium text-foreground underline-offset-4 hover:underline">Sign in</Link></>
             ) : (
-              <>New here? <Link to="/auth" search={{ mode: "signup" }} className="text-primary">Start free trial</Link></>
+              <>New to Vyapaar Cloud? <Link to="/auth" search={{ mode: "signup" }} className="font-medium text-foreground underline-offset-4 hover:underline">Start free trial</Link></>
             )}
-          </p>
+          </div>
         </div>
-      </div>
+      </main>
     </div>
   );
 }
