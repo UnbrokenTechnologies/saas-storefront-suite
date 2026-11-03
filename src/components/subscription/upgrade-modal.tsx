@@ -9,8 +9,8 @@ import type { Plan } from "@/services/subscription.service";
 interface Props {
   open: boolean;
   onOpenChange: (v: boolean) => void;
-  feature?: string;
-  reason?: string;
+  feature?: string | undefined;
+  reason?: string | undefined;
 }
 
 export function UpgradeModal({ open, onOpenChange, feature, reason }: Props) {

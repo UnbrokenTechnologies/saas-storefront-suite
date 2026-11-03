@@ -2,8 +2,8 @@ import { createContext, useCallback, useContext, useState, type ReactNode } from
 import { UpgradeModal } from "@/components/subscription/upgrade-modal";
 
 interface UpgradeRequest {
-  feature?: string;
-  reason?: string;
+  feature?: string | undefined;
+  reason?: string | undefined;
 }
 
 interface UpgradeContextValue {
