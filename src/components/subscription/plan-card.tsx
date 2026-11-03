@@ -10,7 +10,7 @@ interface PlanCardProps {
   highlights: string[];
   isCurrent?: boolean;
   isTarget?: boolean;
-  ctaLabel?: string;
+  ctaLabel?: string | undefined;
   onSelect?: (plan: Plan) => void;
 }
 

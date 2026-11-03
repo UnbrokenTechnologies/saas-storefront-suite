@@ -53,7 +53,7 @@ export function usePlanLimits() {
   const overrides = (data?.subscription?.limit_overrides ?? {}) as Record<string, number>;
 
   const limitFor = (key: LimitKey): number | null => {
-    if (key in overrides) return overrides[key];
+    if (key in overrides) return overrides[key] ?? null;
     return plan ? (plan[key] as number | null) : 0;
   };
   const usedFor = (key: LimitKey) => usage.data?.[key] ?? 0;

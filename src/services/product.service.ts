@@ -16,9 +16,9 @@ export async function listProducts(tenantId: string): Promise<Product[]> {
 export async function createProduct(input: {
   tenantId: string;
   name: string;
-  sku?: string;
+  sku?: string | undefined;
   regularPrice: number;
-  salePrice?: number;
+  salePrice?: number | undefined;
   stock: number;
 }) {
   const slug = `${input.name.toLowerCase().replace(/[^a-z0-9]+/g, "-").replace(/^-|-$/g, "")}-${Math.random().toString(36).slice(2, 6)}`;
