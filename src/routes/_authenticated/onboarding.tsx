@@ -45,7 +45,8 @@ function Onboarding() {
       toast.success("Your store is ready — 14-day trial started");
       navigate({ to: "/admin" });
     } catch (err) {
-      const msg = err instanceof Error ? err.message : "Could not create store";
+      const raw = err instanceof Error ? err.message : (err as { message?: string })?.message;
+      const msg = raw || "Could not create store";
       toast.error(msg.includes("duplicate") ? "That store address is taken" : msg);
     } finally {
       setBusy(false);
