@@ -151,7 +151,8 @@ function AddProductDialog({ open, onOpenChange, tenantId, onCreated }: {
       onCreated();
       onOpenChange(false);
     } catch (err) {
-      toast.error(err instanceof Error ? err.message : "Could not add product");
+      const raw = err instanceof Error ? err.message : (err as { message?: string })?.message;
+      toast.error(raw || "Could not add product");
     } finally {
       setBusy(false);
     }
